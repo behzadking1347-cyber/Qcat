@@ -20,6 +20,7 @@ class Entity:
     vx: float = 0.0
     vy: float = 0.0
     speed: float = 0.0
+    visible: bool = True
 
     def __post_init__(self) -> None:
         if self.width <= 0 or self.height <= 0:
@@ -32,6 +33,34 @@ class Entity:
         """مستطیل Pygame متناظر با موقعیت فعلی."""
         return pygame.Rect(round(self.x), round(self.y), self.width, self.height)
 
+    @property
+    def center(self) -> tuple[float, float]:
+        """مرکز موجودیت را برمی‌گرداند."""
+        return (self.x + self.width / 2, self.y + self.height / 2)
+
+    def move(self, dx: float, dy: float) -> None:
+        """موجودیت را مستقیماً جابه‌جا می‌کند."""
+        self.x += dx
+        self.y += dy
+
+    def keep_inside(self, bounds: pygame.Rect | tuple[int, int, int, int]) -> None:
+        """موجودیت را داخل محدوده نگه می‌دارد."""
+        area = pygame.Rect(bounds)
+        self.x = min(max(self.x, area.left), area.right - self.width)
+        self.y = min(max(self.y, area.top), area.bottom - self.height)
+
+    def set_velocity_towards(self, target: tuple[float, float], speed: float | None = None) -> None:
+        """سرعت را طوری تنظیم می‌کند که مرکز موجودیت به سمت target حرکت کند."""
+        if speed is not None:
+            if speed < 0:
+                raise ValueError("speed نمی‌تواند منفی باشد.")
+            self.speed = speed
+        dx, dy = target[0] - self.center[0], target[1] - self.center[1]
+        length = (dx * dx + dy * dy) ** 0.5
+        self.vx = self.vy = 0.0
+        if length:
+            self.vx, self.vy = dx / length * self.speed, dy / length * self.speed
+
     def update(self, dt: float) -> None:
         """موقعیت را بر اساس سرعت و زمان سپری‌شده به‌روزرسانی می‌کند."""
         if dt < 0:
@@ -41,7 +70,8 @@ class Entity:
 
     def draw(self, surface: pygame.Surface) -> None:
         """موجودیت را روی سطح Pygame رسم می‌کند."""
-        pygame.draw.rect(surface, self.color, self.rect)
+        if self.visible:
+            pygame.draw.rect(surface, self.color, self.rect)
 
     def collides_with(self, other: Entity) -> bool:
         """بررسی برخورد مستطیلی با یک موجودیت دیگر."""
@@ -74,6 +104,18 @@ class QcatGame:
         self.entities.append(entity)
         return entity
 
+    def clear(self) -> None:
+        """همهٔ موجودیت‌های بازی را حذف می‌کند."""
+        self.entities.clear()
+
+    def find(self, predicate: Callable[[Entity], bool]) -> list[Entity]:
+        """موجودیت‌هایی را که شرط predicate را دارند پیدا می‌کند."""
+        return [entity for entity in self.entities if predicate(entity)]
+
+    def stop(self) -> None:
+        """حلقهٔ بازی را در پایان فریم جاری متوقف می‌کند."""
+        self.running = False
+
     def remove(self, entity: Entity) -> None:
         """موجودیت را از بازی حذف می‌کند."""
         self.entities.remove(entity)
@@ -82,6 +124,7 @@ class QcatGame:
         self,
         on_update: Callable[[QcatGame, float], None] | None = None,
         on_draw: Callable[[QcatGame, pygame.Surface], None] | None = None,
+        on_event: Callable[[QcatGame, pygame.event.Event], None] | None = None,
     ) -> None:
         """حلقه را تا خروج کاربر اجرا می‌کند. Escape پنجره را می‌بندد."""
         pygame.init()
@@ -98,6 +141,8 @@ class QcatGame:
                         event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE
                     ):
                         self.running = False
+                    if on_event is not None:
+                        on_event(self, event)
 
                 if not self.running:
                     break

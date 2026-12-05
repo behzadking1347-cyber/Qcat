@@ -1,87 +1,102 @@
-# Qcat 🐱
+# Qcat
 
-**Qcat** یک جعبه‌ابزار ساده و توسعه‌پذیر پایتون برای بازی‌سازی دوبعدی، محاسبات برداری و کار با داده‌هاست؛ با تکیه بر **Pygame، NumPy و Pandas**.
-
-> وضعیت پروژه: نسخه�� اولیه (`0.1.0`). API ممکن است در نسخه‌های آینده تغییر کند.
+**Qcat** یک جعبه‌ابزار توسعه‌پذیر پایتون برای آموزش و ساخت پروژه‌های کوچک در چهار حوزه است: بازی دوبعدی با **Pygame**، محاسبات عددی با **NumPy**، تحلیل داده با **Pandas** و رسم پارامتریک با **Turtle**.
 
 ## نصب
-
-### نصب مستقیم از GitHub
 
 ```bash
 python -m pip install git+https://github.com/behzadking1347-cyber/Qcat.git
 ```
 
-یا ابتدا مخزن را clone و در پوشهٔ آن نصب کنید:
+برای توسعه:
 
 ```bash
 git clone https://github.com/behzadking1347-cyber/Qcat.git
 cd Qcat
-python -m pip install .
-```
-
-برای توسعه و اجرای تست‌ها:
-
-```bash
 python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-پس از انتشار در PyPI می‌توانید با `python -m pip install qcat` نصب کنید. تا قبل از انتشار، دستور نصب از GitHub بالا را استفاده کنید.
-
-## شروع سریع: بازی
+## بازی دوبعدی با Pygame
 
 ```python
 import pygame
 from qcat import Entity, QcatGame
 
-
 game = QcatGame(title="بازی من", size=(800, 600), background=(20, 24, 35))
 player = game.add(Entity(100, 100, 48, 48, color=(70, 210, 150), speed=260))
-
 
 def update(game, dt):
     keys = pygame.key.get_pressed()
     player.vx = (keys[pygame.K_RIGHT] - keys[pygame.K_LEFT]) * player.speed
     player.vy = (keys[pygame.K_DOWN] - keys[pygame.K_UP]) * player.speed
+    player.keep_inside(pygame.Rect((0, 0), game.size))
 
+def event(game, event):
+    if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+        print("پرش!")
 
-game.run(on_update=update)
+game.run(on_update=update, on_event=event)
 ```
 
-برای خروج از بازی `Escape` یا دکمهٔ بستن پنجره را بزنید. `dt` زمان سپری‌شده از فریم قبلی بر حسب ثانیه است، بنابراین سرعت حرکت مستقل از نرخ فریم می‌ماند.
+قابلیت‌های `Entity` شامل `center`، `move`، `keep_inside`، `set_velocity_towards`، `collides_with` و `visible` است. در `QcatGame` نیز `add`، `remove`، `clear`، `find` و `stop` در دسترس‌اند.
 
-## محاسبات
+## محاسبات و بردارها
 
 ```python
-from qcat import clamp, distance, lerp, normalize
+from qcat import angle_between, distance, move_towards, normalize, rotate
 
-print(distance((0, 0), (3, 4)))     # 5.0
-print(normalize((3, 4)))            # [0.6 0.8]
-print(lerp(10, 20, 0.25))           # 12.5
-print(clamp(120, 0, 100))           # 100
+print(distance((0, 0), (3, 4)))
+print(normalize((3, 4)))
+print(angle_between((1, 0), (0, 1)))
+print(rotate((1, 0), 3.14159 / 2))
+print(move_towards((0, 0), (10, 0), 3))
 ```
 
-توابع برداری از آرایه‌های NumPy استفاده می‌کنند و ورودی‌های سازگار با آرایه، مانند tuple و list، می‌پذیرند.
+ابزارهای دیگر شامل `clamp`، `lerp`، `dot`، `random_unit_vector` و `random_point_in_circle` هستند.
 
-## داده‌ها
+## داده با Pandas
 
 ```python
-from qcat import load_csv, moving_average
+from qcat import clean_numeric, group_summary, load_csv, normalize_columns, save_json
 
-scores = load_csv("scores.csv")
-print(scores.head())
-print(moving_average([10, 12, 8, 20], window=2).tolist())
+scores = clean_numeric(load_csv("scores.csv"), columns=["score"])
+scores = normalize_columns(scores, columns=["score"])
+print(group_summary(scores, by="level", value="score"))
+save_json(scores, "scores.json")
 ```
 
-## API پایه
+توابع داده شامل `load_csv`، `load_json`، `moving_average`، `summarize`، `clean_numeric`، `normalize_columns`، `group_summary` و `save_json` هستند.
 
-- `QcatGame(...)`: پنجره و حلقهٔ بازی؛ از `add()` برای افزودن موجودیت استفاده کنید.
-- `Entity(x, y, width, height, ...)`: موجودیت مستطیلی با سرعت، رنگ، به‌روزرسانی، رسم و بررسی برخورد.
-- `clamp(value, minimum, maximum)`, `lerp(start, end, amount)`, `distance(a, b)`, `normalize(vector)`.
-- `load_csv(path)` و `moving_average(values, window)`.
+## رسم با Turtle
 
-Qcat فعلاً یک پایهٔ کوچک است، نه موتور کامل بازی. مدیریت صحنه، فیزیک پیشرفته، انیمیشن و صدا می‌توانند در نسخه‌های بعد اضافه شوند.
+```python
+import turtle
+from qcat import regular_polygon, spiral, star
+
+pen = turtle.Turtle()
+regular_polygon(pen, sides=6, length=80)
+pen.penup(); pen.goto(-200, 0); pen.pendown()
+star(pen, points=5, length=120)
+pen.penup(); pen.goto(100, 0); pen.pendown()
+spiral(pen, turns=25, step=3)
+turtle.done()
+```
+
+`polygon_points` و `draw_polygon` هم برای تولید و رسم چندضلعی از روی مختصات مناسب‌اند.
+
+## ساختار پروژه
+
+```text
+src/qcat/
+  data.py          # ابزارهای Pandas
+  game.py          # حلقه و موجودیت‌های Pygame
+  mathx.py         # عملیات NumPy و برداری
+  turtle_tools.py  # شکل‌های Turtle
+ tests/             # تست‌های واحد
+```
+
+Qcat یک موتور کامل بازی نیست؛ هدف آن ارائهٔ اجزای کوچک، قابل‌فهم و قابل‌ترکیب برای پروژه‌های آموزشی و نمونه‌های اولیه است.
 
 ## مجوز
 
