@@ -1,14 +1,22 @@
 # Qcat
 
-**Qcat** یک جعبه‌ابزار توسعه‌پذیر پایتون برای آموزش و ساخت پروژه‌های کوچک در چهار حوزه است: بازی دوبعدی با **Pygame**، محاسبات عددی با **NumPy**، تحلیل داده با **Pandas** و رسم پارامتریک با **Turtle**.
+Qcat is a Python toolkit for small educational projects and prototypes involving 2D games, numerical computation, tabular data, and turtle graphics. It provides a compact API built on Pygame, NumPy, Pandas, and the Python standard library.
 
-## نصب
+## Installation
+
+Install the latest published release from PyPI:
+
+```bash
+python -m pip install qcat
+```
+
+Install the current GitHub version:
 
 ```bash
 python -m pip install git+https://github.com/behzadking1347-cyber/Qcat.git
 ```
 
-برای توسعه:
+For local development:
 
 ```bash
 git clone https://github.com/behzadking1347-cyber/Qcat.git
@@ -17,14 +25,15 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-## بازی دوبعدی با Pygame
+## Pygame game loop
 
 ```python
 import pygame
 from qcat import Entity, QcatGame
 
-game = QcatGame(title="بازی من", size=(800, 600), background=(20, 24, 35))
+game = QcatGame(title="Example", size=(800, 600), background=(20, 24, 35))
 player = game.add(Entity(100, 100, 48, 48, color=(70, 210, 150), speed=260))
+
 
 def update(game, dt):
     keys = pygame.key.get_pressed()
@@ -32,16 +41,18 @@ def update(game, dt):
     player.vy = (keys[pygame.K_DOWN] - keys[pygame.K_UP]) * player.speed
     player.keep_inside(pygame.Rect((0, 0), game.size))
 
-def event(game, event):
-    if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
-        print("پرش!")
 
-game.run(on_update=update, on_event=event)
+def handle_event(game, event):
+    if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+        print("Action triggered")
+
+
+game.run(on_update=update, on_event=handle_event)
 ```
 
-قابلیت‌های `Entity` شامل `center`، `move`، `keep_inside`، `set_velocity_towards`، `collides_with` و `visible` است. در `QcatGame` نیز `add`، `remove`، `clear`، `find` و `stop` در دسترس‌اند.
+`Entity` supports movement, collision checks, visibility, boundary clamping, centers, and target-directed velocity. `QcatGame` supports entity management, event callbacks, custom drawing, and controlled shutdown.
 
-## محاسبات و بردارها
+## NumPy utilities
 
 ```python
 from qcat import angle_between, distance, move_towards, normalize, rotate
@@ -53,11 +64,11 @@ print(rotate((1, 0), 3.14159 / 2))
 print(move_towards((0, 0), (10, 0), 3))
 ```
 
-ابزارهای دیگر شامل `clamp`، `lerp`، `dot`، `random_unit_vector` و `random_point_in_circle` هستند.
+Additional helpers include `clamp`, `lerp`, `dot`, `random_unit_vector`, and `random_point_in_circle`.
 
-## محاسبه‌گر سریع ber
+## The `ber` calculator command
 
-پس از نصب Qcat، دستور `ber` برای محاسبهٔ عبارت‌های ریاضی در ترمینال در دسترس است:
+Installing Qcat provides the `ber` command for quick mathematical calculations:
 
 ```bash
 ber "2 + 3 * 4"
@@ -65,21 +76,39 @@ ber "sqrt(81) + 2**3"
 ber "sin(pi / 2)"
 ```
 
-برای حالت تعاملی، دستور را بدون عبارت اجرا کنید. `ber` فقط عملگرها و توابع ریاضی مجاز را پردازش می‌کند و کد پایتون دلخواه اجرا نمی‌کند. از توابع `abs`، `ceil`، `cos`، `floor`، `round`، `sin`، `sqrt` و `tan` و ثابت‌های `pi`، `e` و `tau` پشتیبانی می‌شود.
+Running `ber` without an expression starts an interactive prompt. The evaluator accepts arithmetic operators, selected mathematical functions, and the constants `pi`, `e`, and `tau`. It rejects arbitrary Python code.
 
-## بازی نمونهٔ Pygame و NumPy
+The same evaluator is available in Python:
 
-فایل `examples/numpy_dodge.py` یک بازی کوچک است. بازیکن با کلیدهای جهت‌دار حرکت می‌کند و باید از مربع‌های قرمز دور بماند. در این مثال، NumPy برای نرمال‌سازی بردار حرکت و Qcat برای موجودیت‌ها، محدودسازی صفحه و دنبال‌کردن بازیکن استفاده شده است:
+```python
+from qcat import calculate
+
+result = calculate("sqrt(144) + 6")
+print(result)  # 18.0
+```
+
+## Extended Pygame and NumPy example
+
+`examples/numpy_dodge.py` is a complete small survival game. It demonstrates normalized NumPy movement vectors, Qcat entities, target-directed enemy movement, a title menu, pause and game-over states, score tracking, restart controls, and persistent high-score storage.
+
+Run it from the repository root:
 
 ```bash
 python examples/numpy_dodge.py
 ```
 
-## انتشار در PyPI
+Controls:
 
-راهنمای کامل انتشار، ساخت توزیع، تست در TestPyPI و ارسال نسخهٔ نهایی در فایل [`PUBLISHING.md`](PUBLISHING.md) قرار دارد.
+- Arrow keys: move the player.
+- Enter or Space: start from the title menu.
+- P: pause or resume the game.
+- R: restart after game over.
+- M: return to the title menu after game over.
+- Escape: close the window.
 
-## داده با Pandas
+The high score is saved to `.qcat_numpy_dodge_high_score.json` in the current directory. Set `QCAT_HIGH_SCORE_FILE` to choose another location.
+
+## Pandas utilities
 
 ```python
 from qcat import clean_numeric, group_summary, load_csv, normalize_columns, save_json
@@ -90,9 +119,9 @@ print(group_summary(scores, by="level", value="score"))
 save_json(scores, "scores.json")
 ```
 
-توابع داده شامل `load_csv`، `load_json`، `moving_average`، `summarize`، `clean_numeric`، `normalize_columns`، `group_summary` و `save_json` هستند.
+The data module also provides `load_json`, `moving_average`, and `summarize`.
 
-## رسم با Turtle
+## Turtle utilities
 
 ```python
 import turtle
@@ -100,32 +129,15 @@ from qcat import regular_polygon, spiral, star
 
 pen = turtle.Turtle()
 regular_polygon(pen, sides=6, length=80)
-pen.penup(); pen.goto(-200, 0); pen.pendown()
 star(pen, points=5, length=120)
-pen.penup(); pen.goto(100, 0); pen.pendown()
 spiral(pen, turns=25, step=3)
 turtle.done()
 ```
 
-`polygon_points` و `draw_polygon` هم برای تولید و رسم چندضلعی از روی مختصات مناسب‌اند.
+## Publishing
 
-## ساختار پروژه
+The repository contains a GitHub Actions workflow for PyPI Trusted Publishing. See [PUBLISHING.md](PUBLISHING.md) for the required PyPI publisher configuration and release commands.
 
-```text
-src/qcat/
-  data.py          # ابزارهای Pandas
-  game.py          # حلقه و موجودیت‌های Pygame
-  mathx.py         # عملیات NumPy و برداری
-  calculator.py    # موتور امن محاسبه‌گر ber
-  cli.py           # رابط خط فرمان ber
-  turtle_tools.py  # شکل‌های Turtle
-examples/
-  numpy_dodge.py   # بازی نمونهٔ Pygame و NumPy
- tests/             # تست‌های واحد
-```
+## License
 
-Qcat یک موتور کامل بازی نیست؛ هدف آن ارائهٔ اجزای کوچک، قابل‌فهم و قابل‌ترکیب برای پروژه‌های آموزشی و نمونه‌های اولیه است.
-
-## مجوز
-
-این پروژه تحت مجوز BSD 3-Clause منتشر شده است؛ فایل `LICENSE` را ببینید.
+Qcat is distributed under the BSD 3-Clause License. See [LICENSE](LICENSE).
