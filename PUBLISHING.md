@@ -1,28 +1,59 @@
-# Publishing Qcat to PyPI
+# انتشار Qcat در PyPI
 
-This guide describes the recommended release process for Qcat. The repository now includes a GitHub Actions workflow at `.github/workflows/publish.yml`. The workflow builds and tests the package whenever a tag beginning with `v` is pushed, then publishes the distribution to PyPI through Trusted Publishing.
+این راهنما روش انتشار خودکار Qcat در PyPI با استفاده از GitHub Actions و PyPI Trusted Publishing را توضیح می‌دهد. فایل workflow پروژه در مسیر `.github/workflows/publish.yml` قرار دارد.
 
-## Configure PyPI Trusted Publishing
+با این تنظیمات، هر بار که یک تگ با الگوی `v*` به GitHub ارسال شود، GitHub Actions بسته را تست و build می‌کند و سپس آن را بدون استفاده از رمز عبور یا توکن دائمی در PyPI منتشر می‌کند.
 
-Trusted Publishing uses GitHub Actions OpenID Connect credentials instead of a long-lived PyPI API token. The publisher must be configured once in PyPI before the workflow can publish.
+## Trusted Publishing چیست؟
 
-1. Create or confirm the Qcat project on [PyPI](https://pypi.org/).
-2. Open the project settings and select **Publishing** or **Trusted Publishers**.
-3. Add a GitHub Actions publisher with these values:
-   - Owner: `behzadking1347-cyber`
-   - Repository: `Qcat`
-   - Workflow filename: `publish.yml`
-   - Environment name: `pypi`
-4. Create the GitHub environment named `pypi` under repository settings. Add required reviewers if you want a manual approval before production releases.
-5. Do not create a `PYPI_API_TOKEN` secret for this workflow. The workflow obtains a short-lived credential through OIDC.
+Trusted Publishing از اعتبار کوتاه‌مدت OpenID Connect بین GitHub Actions و PyPI استفاده می‌کند. در این روش لازم نیست یک API token دائمی PyPI را در Secrets گیت‌هاب ذخیره کنید.
 
-The values must match the repository owner, repository name, workflow filename, and environment name exactly. PyPI will reject an OIDC identity that does not match the configured publisher.
+برای آشنایی بیشتر، مستندات رسمی [PyPI Trusted Publishers](https://docs.pypi.org/trusted-publishers/) و [راهنمای Python Packaging](https://packaging.python.org/guides/publishing-package-distribution-releases-using-github-actions-ci-cd-workflows/) را ببینید.
 
-For the official explanation of this mechanism, see [PyPI Trusted Publishers](https://docs.pypi.org/trusted-publishers/) and the [Python Packaging User Guide](https://packaging.python.org/guides/publishing-package-distribution-releases-using-github-actions-ci-cd-workflows/).
+## تنظیم Trusted Publisher در PyPI
 
-## Prepare a release
+ابتدا پروژهٔ Qcat را در [PyPI](https://pypi.org/) بسازید یا مطمئن شوید که مالک آن هستید. سپس در تنظیمات پروژه، بخش **Publishing** یا **Trusted Publishers** را باز کنید و یک publisher جدید از نوع GitHub Actions اضافه کنید.
 
-Update the version in `pyproject.toml`. PyPI does not accept the same version twice. Update the project documentation when the public API changes, then run the local checks:
+مقادیر زیر را دقیقاً وارد کنید:
+
+- **Owner:** `behzadking1347-cyber`
+- **Repository:** `Qcat`
+- **Workflow filename:** `publish.yml`
+- **Environment name:** `pypi`
+
+نام فایل workflow فقط `publish.yml` است، نه مسیر کامل `.github/workflows/publish.yml`.
+
+مقدارهای بالا باید دقیقاً با مخزن و فایل workflow مطابقت داشته باشند. اگر یکی از آن‌ها اشتباه باشد، PyPI هویت GitHub Actions را قبول نمی‌کند.
+
+## ساخت environment در GitHub
+
+در صفحهٔ مخزن GitHub به مسیر زیر بروید:
+
+```text
+Settings → Environments → New environment
+```
+
+یک environment با نام زیر بسازید:
+
+```text
+pypi
+```
+
+می‌توانید برای این environment گزینهٔ **Required reviewers** را فعال کنید تا انتشار نهایی قبل از اجرا به تأیید دستی نیاز داشته باشد.
+
+برای Trusted Publishing این پروژه به `PYPI_API_TOKEN` یا Secret مشابه نیاز نیست. سطح دسترسی `id-token: write` در خود workflow تنظیم شده است.
+
+## آماده‌سازی نسخهٔ جدید
+
+شمارهٔ نسخه در `pyproject.toml` قرار دارد. PyPI یک شمارهٔ نسخهٔ تکراری را دوباره قبول نمی‌کند. بنابراین قبل از هر انتشار باید نسخه را افزایش دهید.
+
+برای نمونه:
+
+```toml
+version = "0.3.0"
+```
+
+سپس محیط توسعه و تست‌ها را اجرا کنید:
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -31,38 +62,57 @@ python -m build
 python -m twine check dist/*
 ```
 
-The build must produce both a source distribution and a wheel in `dist/`.
+دستور `python -m build` باید دو فایل در پوشهٔ `dist/` تولید کند:
 
-## Publish a release
+- یک فایل `*.whl`
+- یک فایل `*.tar.gz`
 
-Commit and push the version change first. Then create and push a matching tag:
+## انتشار با تگ Git
+
+پس از تغییر نسخه و موفقیت تست‌ها، تغییرات را commit و به شاخهٔ اصلی ارسال کنید:
 
 ```bash
 git add .
 git commit -m "Prepare release 0.3.0"
 git push origin main
+```
 
+اکنون یک تگ مطابق شمارهٔ نسخه بسازید و آن را به GitHub ارسال کنید:
+
+```bash
 git tag v0.3.0
 git push origin v0.3.0
 ```
 
-GitHub Actions will run the `build` job, execute the tests, build the distributions, validate their metadata, and upload them as an artifact. The `publish` job will then download the artifact and publish it to PyPI. Monitor the run under the repository's **Actions** tab.
+پس از ارسال تگ، GitHub Actions به‌صورت خودکار این مراحل را انجام می‌دهد:
 
-After the workflow succeeds, users can install Qcat with:
+1. مخزن را دریافت می‌کند.
+2. Python و ابزارهای build را نصب می‌کند.
+3. تست‌ها را اجرا می‌کند.
+4. فایل wheel و source distribution را می‌سازد.
+5. metadata بسته را با Twine بررسی می‌کند.
+6. فایل‌ها را به‌عنوان artifact ذخیره می‌کند.
+7. artifact را با Trusted Publishing در PyPI منتشر می‌کند.
+
+وضعیت اجرا را از بخش **Actions** مخزن GitHub مشاهده کنید.
+
+پس از موفقیت workflow، کاربران می‌توانند Qcat را نصب کنند:
 
 ```bash
 python -m pip install qcat
 ```
 
-To install the exact release:
+برای نصب نسخهٔ مشخص:
 
 ```bash
 python -m pip install qcat==0.3.0
 ```
 
-## Test the release on TestPyPI
+## آزمایش با TestPyPI
 
-TestPyPI is a separate package index. If you use it, create a separate Trusted Publisher for the `testpypi` environment and add a second workflow job with:
+TestPyPI یک سرویس جداگانه برای آزمایش انتشار است. حساب کاربری، پروژه و Trusted Publisher آن با PyPI اصلی جدا هستند.
+
+برای استفاده از TestPyPI باید یک publisher جداگانه با environment مثلاً `testpypi` بسازید. تنظیم اصلی action به شکل زیر است:
 
 ```yaml
 permissions:
@@ -74,18 +124,20 @@ steps:
       repository-url: https://test.pypi.org/legacy/
 ```
 
-For local testing, the official guidance recommends installing runtime dependencies separately from PyPI and using `--no-deps` when installing the test package from TestPyPI:
+برای آزمایش محلی، وابستگی‌ها را از PyPI اصلی نصب کنید و بستهٔ آزمایشی را بدون نصب وابستگی‌ها از TestPyPI دریافت کنید:
 
 ```bash
 python -m pip install numpy pandas pygame
-python -m pip install --index-url https://test.pypi.org/simple/ --no-deps qcat
+python -m pip install \
+  --index-url https://test.pypi.org/simple/ \
+  --no-deps qcat
 ```
 
-See [Using TestPyPI](https://packaging.python.org/guides/using-testpypi/) for the security considerations of mixing package indexes.
+گزینهٔ `--no-deps` از تلاش pip برای دریافت NumPy، Pandas و Pygame از TestPyPI جلوگیری می‌کند. راهنمای رسمی [Using TestPyPI](https://packaging.python.org/guides/using-testpypi/) جزئیات این روش را توضیح می‌دهد.
 
-## Manual fallback
+## انتشار دستی با Twine
 
-A manual upload is possible with a PyPI API token:
+اگر به GitHub Actions دسترسی ندارید، می‌توانید به‌صورت دستی از API token استفاده کنید:
 
 ```bash
 python -m pip install --upgrade build twine
@@ -95,4 +147,6 @@ python -m twine check dist/*
 python -m twine upload dist/*
 ```
 
-Prefer Trusted Publishing for GitHub Actions. If an API token is used manually, keep it outside the repository and revoke it immediately if it is exposed.
+در روش دستی، نام کاربری `__token__` و مقدار API token شامل پیشوند `pypi-` است. توکن را داخل repository، README، کد برنامه یا commit ذخیره نکنید.
+
+برای انتشار خودکار GitHub Actions، Trusted Publishing روش پیشنهادی است؛ زیرا توکن دائمی در Secrets پروژه ذخیره نمی‌شود.
