@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qcat"
-version = "0.2.0"
+version = "0.3.0"
 description = "A friendly Python toolkit for game development, math, and data."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -30,12 +30,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["build>=1.2", "pytest>=8"]
+dev = ["build>=1.2", "pytest>=8", "twine>=5"]
 
 [project.urls]
 Homepage = "https://github.com/behzadking1347-cyber/Qcat"
 Repository = "https://github.com/behzadking1347-cyber/Qcat"
 Issues = "https://github.com/behzadking1347-cyber/Qcat/issues"
+
+[project.scripts]
+ber = "qcat.cli:main"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

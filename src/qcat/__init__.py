@@ -1,5 +1,9 @@
 """Qcat: ابزارهای بازی‌سازی، محاسبات، داده و رسم برای پایتون."""
 
+import os
+
+os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
+
 from .data import (
     clean_numeric,
     group_summary,
@@ -10,6 +14,7 @@ from .data import (
     save_json,
     summarize,
 )
+from .calculator import calculate
 from .game import Entity, QcatGame
 from .mathx import (
     angle_between,
@@ -25,12 +30,13 @@ from .mathx import (
 )
 from .turtle_tools import draw_polygon, polygon_points, regular_polygon, spiral, star
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "Entity",
     "QcatGame",
     "angle_between",
+    "calculate",
     "clamp",
     "clean_numeric",
     "distance",

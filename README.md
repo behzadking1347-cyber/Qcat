@@ -55,6 +55,30 @@ print(move_towards((0, 0), (10, 0), 3))
 
 ابزارهای دیگر شامل `clamp`، `lerp`، `dot`، `random_unit_vector` و `random_point_in_circle` هستند.
 
+## محاسبه‌گر سریع ber
+
+پس از نصب Qcat، دستور `ber` برای محاسبهٔ عبارت‌های ریاضی در ترمینال در دسترس است:
+
+```bash
+ber "2 + 3 * 4"
+ber "sqrt(81) + 2**3"
+ber "sin(pi / 2)"
+```
+
+برای حالت تعاملی، دستور را بدون عبارت اجرا کنید. `ber` فقط عملگرها و توابع ریاضی مجاز را پردازش می‌کند و کد پایتون دلخواه اجرا نمی‌کند. از توابع `abs`، `ceil`، `cos`، `floor`، `round`، `sin`، `sqrt` و `tan` و ثابت‌های `pi`، `e` و `tau` پشتیبانی می‌شود.
+
+## بازی نمونهٔ Pygame و NumPy
+
+فایل `examples/numpy_dodge.py` یک بازی کوچک است. بازیکن با کلیدهای جهت‌دار حرکت می‌کند و باید از مربع‌های قرمز دور بماند. در این مثال، NumPy برای نرمال‌سازی بردار حرکت و Qcat برای موجودیت‌ها، محدودسازی صفحه و دنبال‌کردن بازیکن استفاده شده است:
+
+```bash
+python examples/numpy_dodge.py
+```
+
+## انتشار در PyPI
+
+راهنمای کامل انتشار، ساخت توزیع، تست در TestPyPI و ارسال نسخهٔ نهایی در فایل [`PUBLISHING.md`](PUBLISHING.md) قرار دارد.
+
 ## داده با Pandas
 
 ```python
@@ -92,7 +116,11 @@ src/qcat/
   data.py          # ابزارهای Pandas
   game.py          # حلقه و موجودیت‌های Pygame
   mathx.py         # عملیات NumPy و برداری
+  calculator.py    # موتور امن محاسبه‌گر ber
+  cli.py           # رابط خط فرمان ber
   turtle_tools.py  # شکل‌های Turtle
+examples/
+  numpy_dodge.py   # بازی نمونهٔ Pygame و NumPy
  tests/             # تست‌های واحد
 ```
 
