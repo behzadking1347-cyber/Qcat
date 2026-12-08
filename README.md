@@ -2,6 +2,8 @@
 
 Qcat is a Python toolkit for small educational projects and prototypes involving 2D games, numerical computation, tabular data, and turtle graphics. It provides a compact API built on Pygame, NumPy, Pandas, and the Python standard library.
 
+راهنمای فارسی اجرای بازی نمونه، استفاده از ماشین‌حساب `ber` و تست محلی نسخهٔ جدید در [docs/USAGE_FA.md](docs/USAGE_FA.md) قرار دارد.
+
 ## Installation
 
 Install the latest published release from PyPI:
